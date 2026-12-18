@@ -409,7 +409,7 @@
   // ================= Separadores =================
   const TABS = [
     { id: 'geral', l: 'Visão geral' }, { id: 'jogadores', l: 'Jogadores' }, { id: 'duplas', l: 'Duplas' }, { id: 'torneios', l: 'Torneios' },
-    { id: 'explorar', l: 'Explorador' }, { id: 'partidas', l: 'Partidas' }, { id: 'simulador', l: 'Simulador' }, { id: 'notas', l: 'Notas' }
+    { id: 'resultados', l: 'Resultados' }, { id: 'explorar', l: 'Explorador' }, { id: 'partidas', l: 'Partidas' }, { id: 'simulador', l: 'Simulador' }, { id: 'notas', l: 'Notas' }
   ];
   function buildTabs() {
     const nav = $('#tabs');
@@ -447,12 +447,14 @@
     $('#add-panel').addEventListener('click', () => { const P = makePanel(e, { type: 'col', m1: 'pct_vit', x: 'jogador' }, { removable: true }); $('.ctrls', P.el).classList.add('open'); P.update(); P.el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     makePanel($('#tab-partidas .grid'), { type: 'tabela_detalhe', wide: true });
     simPanel($('#tab-simulador .grid'));
+    panels.push(window.ISEFRES.mount($('#tab-resultados')));
   }
   let current = 'geral';
   function show(id) {
     current = id;
     $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === id));
     $$('main > section.tab').forEach(s => (s.hidden = s.id !== 'tab-' + id));
+    document.body.classList.toggle('nofilters', id === 'resultados' || id === 'notas');
     if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
     renderVisible();
   }

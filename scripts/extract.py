@@ -35,15 +35,20 @@ for f in sorted(glob.glob('/mnt/project-files/ISEF_Padel-*.xlsx')):
         for rr in range(1,ws.max_row+1):
             if ws.cell(rr,13).value=='JG_EqA': hdr=rr;break
         matches=[]
-        notes=set()
+        notes=set(); rests=[]
         vh=ws.cell(hdr,22).value
         rr=hdr+1
         while ws.cell(rr,7).value=='v.s.':
             if ws.cell(rr,17).value=='OK':
                 ta=str(ws.cell(rr,2).value).zfill(2); tb=str(ws.cell(rr,8).value).zfill(2)
-                note=ws.cell(rr,22).value if vh!='Descansam' else None
+                vv=ws.cell(rr,22).value
+                isrest=bool(vh) and str(vh).lower().startswith('descansa')
+                note=None if isrest else vv
                 if note: notes.add(str(note))
-                matches.append({'a':teams[ta],'b':teams[tb],'ga':ws.cell(rr,13).value,'gb':ws.cell(rr,14).value,'pa':ws.cell(rr,15).value,'pb':ws.cell(rr,16).value,'note':note})
+                if isrest and vv: rests.append(str(vv))
+                hm=lambda c: c.strftime('%H:%M') if hasattr(c,'strftime') else (str(c) if c else '')
+                matches.append({'a':teams[ta],'b':teams[tb],'ta':ta,'tb':tb,'ga':ws.cell(rr,13).value,'gb':ws.cell(rr,14).value,'pa':ws.cell(rr,15).value,'pb':ws.cell(rr,16).value,'note':note,
+                    'campo':ws.cell(rr,18).value or '','hi':hm(ws.cell(rr,20).value),'hf':hm(ws.cell(rr,21).value),'rest':(str(vv) if isrest and vv else '')})
             rr+=1
         # results type
         indiv=any(ws.cell(x,1).value=='#JID' for x in range(hdr,hdr+30))
@@ -56,6 +61,6 @@ for f in sorted(glob.glob('/mnt/project-files/ISEF_Padel-*.xlsx')):
             m=pc.cell(r2,base+1).value
             if m not in (None,''):
                 pres.append({'name':name.strip(),'net':pc.cell(r2,base).value,'mp':m,'lp':pc.cell(r2,base+2).value,'wlp':pc.cell(r2,CI('L')+k-1).value})
-        rounds.append({'k':k,'date':date,'weight':w,'nteams':len(teams),'teams':list(teams.values()),'indiv':indiv,'matches':matches,'notes':sorted(notes),'res':pres,'vh':vh})
+        rounds.append({'k':k,'date':date,'weight':w,'nteams':len(teams),'teams':list(teams.values()),'indiv':indiv,'matches':matches,'notes':sorted(notes),'res':pres,'vh':vh,'rests':rests,'teams_tid':{k:v for k,v in teams.items()}})
     out['tournaments'].append({'code':code,'rounds':rounds,'standings':standings,'rprg':pc['F5'].value})
 json.dump(out,open(sys.argv[1],'w'),ensure_ascii=False,default=str)

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISEF Padel · Ranking ronda a ronda · HUMAN.IQ</title>
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700,800&f[]=cabinet-grotesk@400,500,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/lib/d3.min.js"></script>
+<script src="js/lib/xlsx.mini.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/model.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/ranking.js"></script>
+</head>
+<body class="rankpage">
+<header class="brand">
+  <a class="mark" href="index.html" aria-label="HUMAN.IQ Padel Experiences"><b>HUMAN<span>.</span>IQ</b><small>Padel Experiences</small></a>
+  <nav class="pages" aria-label="Páginas">
+    <a href="index.html">Dashboard</a>
+    <a href="ranking.html" aria-current="page">Ranking ronda a ronda</a>
+  </nav>
+</header>
+<section class="hero">
+  <h1 id="r-title">Ranking</h1>
+  <p id="r-sub"></p>
+</section>
+<main class="solo">
+  <div class="panel wide">
+    <div class="rctrl">
+      <label class="fg"><span>Torneio</span><select id="r-tor" aria-label="Torneio"></select></label>
+      <label class="fg"><span>Ronda</span><select id="r-ron" aria-label="Ronda"></select></label>
+      <div class="acts">
+        <button type="button" class="btn sm" id="x-one">Excel desta ronda</button>
+        <button type="button" class="btn sm" id="x-all">Excel de todas as rondas</button>
+        <button type="button" class="btn sm" id="x-prn">Imprimir</button>
+      </div>
+    </div>
+    <div class="steps" id="r-steps" aria-label="Escolher ronda"></div>
+    <div class="tw tall" id="r-table"></div>
+    <p class="note">Var. compara com o lugar depois da ronda anterior. Os 3 primeiros ficam destacados. Um valor riscado é a pior ronda do jogador: não entra nos pontos de liga. As colunas a cinzento são rondas que ainda não tinham acontecido. Setas do teclado mudam de ronda.</p>
+  </div>
+  <div class="panel wide">
+    <div class="ph"><h3 class="ttl">Evolução do lugar</h3><div class="acts"><button type="button" class="btn sm" id="x-png">PNG</button></div></div>
+    <div class="pb" id="r-chart"></div>
+  </div>
+</main>
+<footer class="foot">
+  <span><b>HUMAN.IQ</b> Padel Experiences</span>
+  <span>Excelência em cada detalhe.</span>
+  <span>www.human-iq.pt · geral@human-iq.pt</span>
+</footer>
+</body>
+</html>

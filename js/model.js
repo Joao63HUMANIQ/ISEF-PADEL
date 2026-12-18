@@ -40,6 +40,10 @@
   M.rondas = D.rondas.map(r => ({ ...r, ano: String(r.ano), mes: +r.mes, lat: L(r.jogador) }));
   M.classif = D.classificacao.map(s => ({ ...s, ano: String(s.ano), lat: L(s.jogador), concluido: s.concluido === true }));
   M.matches = D.partidas.map(m => ({ ...m, ano: String(m.ano), id: m.data + '#' + m.n }));
+  M.rinfo = (D.rondas_info || []).map(r => ({ ...r, ano: String(r.ano) }));
+  M.ranking = D.ranking || [];
+  M.DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  M.dataLonga = d => { if (!d) return 'sem data'; const [y, m, dd] = d.split('-').map(Number); const wd = new Date(Date.UTC(y, m - 1, dd)).getUTCDay(); return `${M.DIAS[wd]}, ${dd} ${M.MESES[m - 1]} ${y}`; };
 
   // ---------- Filtros ----------
   M.F = { de: M.torneios[0].torneio, ate: M.torneios[M.torneios.length - 1].torneio, ano: '', estacoes: new Set(), formatos: new Set(), lat: '', comp: '', minp: 10, jogadores: null };
