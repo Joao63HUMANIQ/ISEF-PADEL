@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISEF Padel · Dashboard de performance</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/lib/d3.min.js"></script>
+<script src="js/lib/xlsx.mini.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/model.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>ISEF Padel · Performance de jogadores e duplas</h1>
+    <p class="sub">10 torneios, jan 2025 a dez 2026. Filtros ativos: <span id="f-resumo"></span></p>
+  </div>
+</header>
+<div class="layout">
+  <aside id="filtros" aria-label="Filtros"></aside>
+  <div class="content">
+    <nav id="tabs" role="tablist" aria-label="Secções"></nav>
+    <main>
+      <section class="tab" id="tab-geral">
+        <div class="kpis">
+          <div class="kpi"><span>Torneios</span><b id="k-tor">—</b></div>
+          <div class="kpi"><span>Rondas</span><b id="k-ron">—</b></div>
+          <div class="kpi"><span>Partidas</span><b id="k-par">—</b></div>
+          <div class="kpi"><span>Jogadores</span><b id="k-jog">—</b></div>
+          <div class="kpi"><span>Jogos (games) disputados</span><b id="k-gam">—</b></div>
+        </div>
+        <div class="panel wide insights"><h3 class="ttl">O que os números dizem com os filtros atuais</h3><ul id="insights"></ul></div>
+        <div class="grid"></div>
+      </section>
+      <section class="tab" id="tab-jogadores" hidden><div class="grid"></div></section>
+      <section class="tab" id="tab-duplas" hidden><div class="grid"></div></section>
+      <section class="tab" id="tab-torneios" hidden><div class="grid"></div></section>
+      <section class="tab" id="tab-explorar" hidden>
+        <p class="intro">Monta os teus próprios gráficos. Em cada um carrega em <b>Configurar</b> para escolher o tipo de gráfico, as métricas, o eixo e as séries.</p>
+        <div class="grid"></div>
+        <button type="button" class="btn add" id="add-panel">+ Adicionar gráfico</button>
+      </section>
+      <section class="tab" id="tab-partidas" hidden><div class="grid"></div></section>
+      <section class="tab" id="tab-simulador" hidden><div class="grid"></div></section>
+      <section class="tab" id="tab-notas" hidden>
+        <div class="panel wide notes">
+          <h3 class="ttl">Como os números são calculados</h3>
+          <ul>
+            <li><b>Partida</b>: cada confronto entre duas duplas numa ronda. <b>Jogos (games)</b>: os jogos marcados em cada partida (colunas JG das folhas de ronda). Uma partida empatada decidida no ponto de ouro conta como vitória de quem o ganhou.</li>
+            <li><b>Tipo de competição</b> de cada ronda, deduzido da estrutura da folha: duplas fixas a uma volta, duplas fixas a duas voltas, duplas fixas com fase final (meias-finais, final, 3.º/4.º) e duplas rotativas tipo americano.</li>
+            <li><b>Estação</b> pela data de cada ronda (formato AAAAMMDD): inverno dez-fev, primavera mar-mai, verão jun-ago, outono set-nov.</li>
+            <li><b>Rondas ganhas</b> e <b>posição relativa</b> usam os pontos de liga de cada ronda (folha Players &amp; Classification). Posição relativa 100% = 1.º lugar, 0% = último. Ficam de fora as rondas sem resultados: Jan-Fev 26 ronda 4 (toda 6-6) e Mar-Abr 26 ronda 5.</li>
+            <li><b>Torneios ganhos, pódios e classificação final</b> vêm da classificação oficial (pontos de liga ponderados). Nov-Dez 26 está em curso e não conta nestas métricas. Empates em 1.º (Mar-Abr 25, Mar-Abr 26, Mai-Jun 26) contam como torneio ganho para os dois jogadores. O ficheiro de julho de 2026 foi ignorado: não houve torneio.</li>
+            <li><b>Rating Elo</b>: começa em 1500, atualiza-se partida a partida por ordem de data (K = 24, força da dupla = média dos dois). Mostra o valor no fim de cada período. Usa sempre todo o histórico.</li>
+            <li><b>Probabilidade teórica</b>: modelo de Bradley-Terry ajustado às partidas filtradas. Cada jogador tem uma força; a probabilidade de a dupla A ganhar é a função logística da soma das forças de A menos a soma das forças de B, com regularização ligeira para quem tem poucas partidas. <b>% esperada</b> é a média dessa probabilidade nos jogos que a dupla realmente disputou. <b>Vs dupla média</b> é a força da dupla contra um par de nível médio. <b>Sinergia</b> = real menos esperada.</li>
+            <li><b>Sinalizadores de cor</b> nas tabelas: verde acima de meio desvio-padrão da média da coluna, vermelho abaixo, amarelo perto da média. Nas métricas em que menos é melhor (derrotas, classificação média) a leitura inverte.</li>
+            <li><b>Filtros</b>: a lateralidade aplica-se ao jogador e, nas duplas, a duplas com pelo menos um jogador dessa lateralidade. Estação, tipo de competição e composição da dupla não se aplicam à classificação final dos torneios.</li>
+            <li>Canhotos: João Morais, Artur Ribeiro e Afonso Seixas. Todos os outros são destros.</li>
+            <li><b>Exportações</b>: PNG (imagem, 2x resolução) e SVG (vetorial, editável) em cada gráfico; Excel em cada gráfico e tabela, com uma folha extra que regista os filtros usados.</li>
+          </ul>
+          <p class="sub">Dados gerados a <span id="gerado"></span> a partir dos ficheiros Excel. Para atualizar com um torneio novo, ver LEIA-ME.md.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

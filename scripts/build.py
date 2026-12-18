@@ -1,0 +1,64 @@
+import json,collections,datetime
+d=json.load(open('/root/work/raw.json'))
+EXCL={'2607JUL'}
+LEFT={'JOÃO MORAIS','ARTUR RIBEIRO','AFONSO SEIXAS'}
+MES={'JANFEV':'Jan-Fev','MARABR':'Mar-Abr','MAIJUN':'Mai-Jun','JUL':'Jul','SETOUT':'Set-Out','NOVDEZ':'Nov-Dez'}
+def season(m): return {12:'Inverno',1:'Inverno',2:'Inverno',3:'Primavera',4:'Primavera',5:'Primavera',6:'Verão',7:'Verão',8:'Verão'}.get(m,'Outono')
+short={k:v for k,v in d['players'].items() if not k.startswith('RP')}
+matches=[];rounds=[];stand=[];tours=[];issues=[]
+for t in d['tournaments']:
+    code=t['code']
+    if code in EXCL: continue
+    yy='20'+code[:2]; label=MES[code[4:]]+' '+code[:2]
+    played=[r for r in t['rounds'] if r['matches']]
+    planned=[r for r in t['rounds'] if r['date']]
+    complete=len(played)+ (1 if code=='2603MARABR' else 0) + (1 if code=='2601JANFEV' else 0) >= t['rprg'] or code!='2611NOVDEZ'
+    complete = code!='2611NOVDEZ'
+    tid=code[:4]
+    tours.append({'torneio':tid,'torneio_nome':label,'ano':int(yy),'rondas_planeadas':t['rprg'],'rondas_jogadas':len(played),'concluido':complete})
+    for r in played:
+        ds=str(r['date']); date=f'{ds[:4]}-{ds[4:6]}-{ds[6:]}'; m=int(ds[4:6])
+        if r['indiv']: fmt='Duplas rotativas (americano)'
+        elif any('final' in n.lower() for n in r['notes']): fmt='Duplas fixas com fase final'
+        else:
+            meet=collections.Counter(tuple(sorted([tuple(x['a']),tuple(x['b'])])) for x in r['matches'])
+            fmt='Duplas fixas, 2 voltas' if max(meet.values())>=2 else 'Duplas fixas, 1 volta'
+        nplayers=len({p for x in r['matches'] for p in x['a']+x['b']})
+        base={'torneio':tid,'torneio_nome':label,'ano':int(yy),'mes':m,'data':date,'ronda':r['k'],'estacao':season(m),'formato':fmt,'peso':r['weight']}
+        net=collections.Counter()
+        for i,x in enumerate(r['matches']):
+            wa=1 if x['ga']>x['gb'] or (x['ga']==x['gb'] and x['pa']>x['pb']) else 0
+            matches.append({**base,'n':i+1,'a1':x['a'][0],'a2':x['a'][1],'b1':x['b'][0],'b2':x['b'][1],'ga':x['ga'],'gb':x['gb'],'vence_a':wa,'fase':x['note'] or ''})
+            for p in x['a']: net[p]+=x['ga']-x['gb']
+            for p in x['b']: net[p]+=x['gb']-x['ga']
+        res=r['res']; mx=max(z['lp'] for z in res); n=len(res)
+        for z in res:
+            if net[z['name']]!=z['net']: issues.append((code,r['k'],z['name'],net[z['name']],z['net']))
+            rounds.append({**base,'jogador':z['name'],'saldo_games':z['net'],'pontos_liga':z['lp'],'pontos_liga_pond':z['wlp'],'max_pontos':mx,'n_jogadores':n,'venceu_ronda':1 if z['lp']==mx else 0,'pos_norm':round((z['lp']-1)/(mx-1),4) if mx>1 else 1})
+    for s in t['standings']:
+        if s['rplay']:
+            stand.append({'torneio':tid,'torneio_nome':label,'ano':int(yy),'jogador':s['name'],'rondas':s['rplay'],'saldo_games':s['net'],'pontos_liga':s['league'],'classificacao':s['rank'],'concluido':complete,'n_classificados':sum(1 for q in t['standings'] if q['rplay'])})
+print('issues',issues[:20],len(issues))
+# Elo per match chronological
+elo=collections.defaultdict(lambda:1500.0)
+for x in sorted(matches,key=lambda x:(x['data'],x['n'])):
+    ra=(elo[x['a1']]+elo[x['a2']])/2; rb=(elo[x['b1']]+elo[x['b2']])/2
+    ea=1/(1+10**((rb-ra)/400)); K=24
+    dlt=K*(x['vence_a']-ea)
+    for p in (x['a1'],x['a2']): elo[p]+=dlt
+    for p in (x['b1'],x['b2']): elo[p]-=dlt
+    x['elo_a1'],x['elo_a2'],x['elo_b1'],x['elo_b2']=[round(elo[p],1) for p in (x['a1'],x['a2'],x['b1'],x['b2'])]
+players=sorted({x[k] for x in matches for k in ('a1','a2','b1','b2')})
+pl=[{'jogador':p,'nome_curto':short.get(p,p),'lateralidade':'Canhoto' if p in LEFT else 'Destro'} for p in players]
+import os
+os.makedirs('/root/work/out',exist_ok=True)
+for name,rows in [('partidas',matches),('rondas',rounds),('classificacao',stand),('jogadores',pl),('torneios',tours)]:
+    json.dump(rows,open(f'/root/work/out/{name}.json','w'),ensure_ascii=False)
+    print(name,len(rows))
+print(collections.Counter(x['formato'] for x in matches))
+# ficheiro de dados do website
+site=os.environ.get('SITE_DIR')
+if site:
+    d2={'partidas':matches,'rondas':rounds,'classificacao':stand,'jogadores':pl,'torneios':tours}
+    open(os.path.join(site,'js','data.js'),'w').write('window.ISEF_DATA='+json.dumps(d2,ensure_ascii=False,separators=(',',':'))+';\nwindow.ISEF_DATA_GERADO="'+datetime.date.today().isoformat()+'";\n')
+    print('data.js escrito em',site)
