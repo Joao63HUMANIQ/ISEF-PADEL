@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ISEF Padel · Análise de performance · HUMAN.IQ</title>
-<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700,800&f[]=cabinet-grotesk@400,500,700&display=swap" rel="stylesheet">
+<title>ISEF Padel · Análise de performance</title>
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500&f[]=cabinet-grotesk@400,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/lib/d3.min.js"></script>
 <script src="js/lib/xlsx.mini.min.js"></script>
@@ -12,15 +12,12 @@
 <script src="js/model.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/resultados.js"></script>
+<script src="js/ranking.js"></script>
 <script src="js/app.js"></script>
 </head>
 <body>
 <header class="brand">
-  <a class="mark" href="index.html" aria-label="HUMAN.IQ Padel Experiences"><b>HUMAN<span>.</span>IQ</b><small>Padel Experiences</small></a>
-  <nav class="pages" aria-label="Páginas">
-    <a href="index.html" aria-current="page">Dashboard</a>
-    <a href="ranking.html">Ranking ronda a ronda</a>
-  </nav>
+  <a class="mark" href="index.html" aria-label="ISEF Padel"><b>ISEF<span>.</span>PADEL</b><small>Análise de performance</small></a>
 </header>
 <section class="hero">
   <h1>ISEF Padel: quem ganha e com quem</h1>
@@ -45,14 +42,37 @@
       <section class="tab" id="tab-jogadores" hidden><div class="grid"></div></section>
       <section class="tab" id="tab-duplas" hidden><div class="grid"></div></section>
       <section class="tab" id="tab-torneios" hidden>
-        <p class="intro">Queres ver como o ranking mudou ronda a ronda? Abre a página <a href="ranking.html">Ranking ronda a ronda</a>.</p>
+        <p class="intro">Para ver como o ranking mudou depois de cada ronda, abre o separador Ranking.</p>
         <div class="grid"></div>
+      </section>
+      <section class="tab" id="tab-ranking" hidden>
+        <p class="intro">O ranking de cada torneio depois de cada ronda, calculado com a regra da folha Players &amp; Classification. Aqui os filtros da barra lateral não contam.</p>
+        <div class="rhero"><h2 id="r-title">Ranking</h2><p id="r-sub" class="sub"></p></div>
+
+  <div class="panel wide">
+    <div class="rctrl">
+      <label class="fg"><span>Torneio</span><select id="r-tor" aria-label="Torneio"></select></label>
+      <label class="fg"><span>Ronda</span><select id="r-ron" aria-label="Ronda"></select></label>
+      <div class="acts">
+        <button type="button" class="btn sm" id="x-one">Excel desta ronda</button>
+        <button type="button" class="btn sm" id="x-all">Excel de todas as rondas</button>
+        <button type="button" class="btn sm" id="x-prn">Imprimir</button>
+      </div>
+    </div>
+    <div class="steps" id="r-steps" aria-label="Escolher ronda"></div>
+    <div class="tw tall" id="r-table"></div>
+    <p class="note">Var. compara com o lugar depois da ronda anterior. Os 3 primeiros ficam destacados. Um valor riscado é a pior ronda do jogador: não entra nos pontos de liga. As colunas a cinzento são rondas que ainda não tinham acontecido. Setas do teclado mudam de ronda.</p>
+  </div>
+  <div class="panel wide">
+    <div class="ph"><h3 class="ttl">Evolução do lugar</h3><div class="acts"><button type="button" class="btn sm" id="x-png">PNG</button></div></div>
+    <div class="pb" id="r-chart"></div>
+  </div>
       </section>
       <section class="tab" id="tab-resultados" hidden>
         <p class="intro">Os resultados de cada ronda, tal como estão na folha da ronda. Escolhe ano, mês, dia, estação, torneio ou ronda, ou escreve o nome de um jogador. Aqui os filtros da barra lateral não contam.</p>
       </section>
       <section class="tab" id="tab-explorar" hidden>
-        <p class="intro">Monta os teus gráficos. Carrega em <b>Configurar</b> para escolher o tipo de gráfico, as métricas, o eixo e as séries.</p>
+        <p class="intro">Monta os teus gráficos. Carrega em Configurar para escolher o tipo de gráfico, as métricas, o eixo e as séries.</p>
         <div class="grid"></div>
         <button type="button" class="btn add" id="add-panel">+ Adicionar gráfico</button>
       </section>
@@ -62,18 +82,18 @@
         <div class="panel wide notes">
           <h3 class="ttl">Como os números são calculados</h3>
           <ul>
-            <li><b>Partida</b> é cada confronto entre duas duplas numa ronda. <b>Jogos (games)</b> são os jogos marcados em cada partida (colunas JG das folhas de ronda). Uma partida empatada e decidida no ponto de ouro conta como vitória de quem ganhou esse ponto.</li>
-            <li><b>Tipo de competição</b> sai da estrutura de cada folha de ronda: duplas fixas a uma volta, duplas fixas a duas voltas, duplas fixas com fase final (meias-finais, final, 3.º e 4.º) e duplas rotativas tipo americano.</li>
-            <li><b>Estação</b> conta pela data de cada ronda (AAAAMMDD): inverno dez-fev, primavera mar-mai, verão jun-ago, outono set-nov.</li>
-            <li><b>Rondas ganhas</b> e <b>posição relativa</b> usam os pontos de liga de cada ronda (folha Players &amp; Classification). Posição relativa 100% é o 1.º lugar e 0% o último. Ficam de fora as rondas sem resultados: Jan-Fev 26 ronda 4 (toda 6-6) e Mar-Abr 26 ronda 5.</li>
-            <li><b>Ranking</b>: segue a regra da folha. Os pontos de liga de um torneio somam as melhores rondas de cada jogador menos uma (a pior ronda ponderada cai). Os empates partilham o lugar. Refiz o ranking depois de cada ronda e o resultado final bate certo com a classificação oficial dos 10 torneios, jogador a jogador.</li>
-            <li><b>Torneios ganhos, pódios e classificação final</b> vêm da classificação oficial. Nov-Dez 26 está em curso e fica de fora destas métricas. Empates em 1.º (Mar-Abr 25, Mar-Abr 26, Mai-Jun 26) contam como torneio ganho para os dois. O ficheiro de julho de 2026 ficou de fora: não houve torneio.</li>
-            <li><b>Rating Elo</b>: todos começam em 1500. Atualiza partida a partida por ordem de data (K = 24; a força da dupla é a média dos dois). Usa sempre o histórico completo.</li>
-            <li><b>Probabilidade teórica</b>: modelo de Bradley-Terry ajustado às partidas filtradas. Cada jogador tem uma força. A probabilidade de a dupla A ganhar é a função logística da soma das forças de A menos a soma das forças de B, com uma regularização ligeira para quem tem poucas partidas. <b>% esperada</b> é a média dessa probabilidade nos jogos que a dupla disputou. <b>Vs dupla média</b> é a força da dupla contra um par de nível médio. <b>Sinergia</b> é a % real menos a % esperada.</li>
-            <li><b>Cores nas tabelas</b>: verde acima de meio desvio-padrão da média da coluna, vermelho abaixo, amarelo perto da média. Em métricas onde menos é melhor (derrotas, classificação média), a leitura inverte.</li>
-            <li><b>Filtros</b>: a lateralidade aplica-se ao jogador e, nas duplas, a duplas com pelo menos um jogador dessa lateralidade. Estação, tipo de competição e composição da dupla não mexem na classificação final dos torneios.</li>
+            <li>Partida é cada confronto entre duas duplas numa ronda. <b>Jogos (games)</b> são os jogos marcados em cada partida (colunas JG das folhas de ronda). Uma partida empatada e decidida no ponto de ouro conta como vitória de quem ganhou esse ponto.</li>
+            <li>Tipo de competição sai da estrutura de cada folha de ronda: duplas fixas a uma volta, duplas fixas a duas voltas, duplas fixas com fase final (meias-finais, final, 3.º e 4.º) e duplas rotativas tipo americano.</li>
+            <li>Estação conta pela data de cada ronda (AAAAMMDD): inverno dez-fev, primavera mar-mai, verão jun-ago, outono set-nov.</li>
+            <li>Rondas ganhas e <b>posição relativa</b> usam os pontos de liga de cada ronda (folha Players &amp; Classification). Posição relativa 100% é o 1.º lugar e 0% o último. Ficam de fora as rondas sem resultados: Jan-Fev 26 ronda 4 (toda 6-6) e Mar-Abr 26 ronda 5.</li>
+            <li>Ranking: segue a regra da folha. Os pontos de liga de um torneio somam as melhores rondas de cada jogador menos uma (a pior ronda ponderada cai). Os empates partilham o lugar. Refiz o ranking depois de cada ronda e o resultado final bate certo com a classificação oficial dos 10 torneios, jogador a jogador.</li>
+            <li>Torneios ganhos, pódios e classificação final vêm da classificação oficial. Nov-Dez 26 está em curso e fica de fora destas métricas. Empates em 1.º (Mar-Abr 25, Mar-Abr 26, Mai-Jun 26) contam como torneio ganho para os dois. O ficheiro de julho de 2026 ficou de fora: não houve torneio.</li>
+            <li>Rating Elo: todos começam em 1500. Atualiza partida a partida por ordem de data (K = 24; a força da dupla é a média dos dois). Usa sempre o histórico completo.</li>
+            <li>Probabilidade teórica: modelo de Bradley-Terry ajustado às partidas filtradas. Cada jogador tem uma força. A probabilidade de a dupla A ganhar é a função logística da soma das forças de A menos a soma das forças de B, com uma regularização ligeira para quem tem poucas partidas. <b>% esperada</b> é a média dessa probabilidade nos jogos que a dupla disputou. <b>Vs dupla média</b> é a força da dupla contra um par de nível médio. <b>Sinergia</b> é a % real menos a % esperada.</li>
+            <li>Cores nas tabelas: verde acima de meio desvio-padrão da média da coluna, vermelho abaixo, amarelo perto da média. Em métricas onde menos é melhor (derrotas, classificação média), a leitura inverte.</li>
+            <li>Filtros: a lateralidade aplica-se ao jogador e, nas duplas, a duplas com pelo menos um jogador dessa lateralidade. Estação, tipo de competição e composição da dupla não mexem na classificação final dos torneios.</li>
             <li>Canhotos: João Morais, Artur Ribeiro e Afonso Seixas. Os restantes são destros.</li>
-            <li><b>Exportar</b>: PNG (imagem com o dobro da resolução) e SVG (vetorial) em cada gráfico. Excel em cada gráfico e tabela, com uma folha que regista os filtros usados.</li>
+            <li>Exportar: PNG (imagem com o dobro da resolução) e SVG (vetorial) em cada gráfico. Excel em cada gráfico e tabela, com uma folha que regista os filtros usados.</li>
           </ul>
           <p class="sub">Dados gerados a <span id="gerado"></span> a partir dos ficheiros Excel dos torneios. Para juntar um torneio novo, ver LEIA-ME.md.</p>
         </div>
@@ -82,9 +102,8 @@
   </div>
 </div>
 <footer class="foot">
-  <span><b>HUMAN.IQ</b> Padel Experiences</span>
-  <span>Excelência em cada detalhe.</span>
-  <span>www.human-iq.pt · geral@human-iq.pt</span>
+  <span>ISEF Padel · Análise de performance</span>
+  <span>Torneios de janeiro de 2025 a dezembro de 2026</span>
 </footer>
 </body>
 </html>

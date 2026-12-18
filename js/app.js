@@ -409,7 +409,7 @@
   // ================= Separadores =================
   const TABS = [
     { id: 'geral', l: 'Visão geral' }, { id: 'jogadores', l: 'Jogadores' }, { id: 'duplas', l: 'Duplas' }, { id: 'torneios', l: 'Torneios' },
-    { id: 'resultados', l: 'Resultados' }, { id: 'explorar', l: 'Explorador' }, { id: 'partidas', l: 'Partidas' }, { id: 'simulador', l: 'Simulador' }, { id: 'notas', l: 'Notas' }
+    { id: 'ranking', l: 'Ranking' }, { id: 'resultados', l: 'Resultados' }, { id: 'explorar', l: 'Explorador' }, { id: 'partidas', l: 'Partidas' }, { id: 'simulador', l: 'Simulador' }, { id: 'notas', l: 'Notas' }
   ];
   function buildTabs() {
     const nav = $('#tabs');
@@ -454,7 +454,8 @@
     current = id;
     $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === id));
     $$('main > section.tab').forEach(s => (s.hidden = s.id !== 'tab-' + id));
-    document.body.classList.toggle('nofilters', id === 'resultados' || id === 'notas');
+    document.body.classList.toggle('nofilters', id === 'resultados' || id === 'ranking' || id === 'notas');
+    if (id === 'ranking' && window.ISEFRANK) window.ISEFRANK.render();
     if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
     renderVisible();
   }

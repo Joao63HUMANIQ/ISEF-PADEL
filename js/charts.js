@@ -58,7 +58,7 @@
     svg.append('rect').attr('class', 'bg').attr('width', W).attr('height', 10).attr('fill', C.BG);
     const tl = wrapText(title, 15, W - 8, 600), sl = wrapText(subtitle, 11, W - 8, 400);
     let y = 18;
-    tl.forEach(t => { svg.append('text').attr('x', 2).attr('y', y).attr('font-size', 15).attr('font-weight', 600).attr('fill', C.FG).text(t); y += 19; });
+    tl.forEach(t => { svg.append('text').attr('x', 2).attr('y', y).attr('font-size', 15).attr('font-weight', 400).attr('fill', C.FG).text(t); y += 19; });
     sl.forEach(t => { svg.append('text').attr('x', 2).attr('y', y - 2).attr('font-size', 11).attr('fill', C.FG2).text(t); y += 14; });
     const tip = document.createElement('div'); tip.className = 'tip'; wrap.appendChild(tip);
     const T = {
@@ -101,7 +101,7 @@
     return {
       block(x1, y1, x2, y2) { placed.push({ x1, y1, x2, y2 }); },
       add(c) { // c: {text, x, y, alts:[[dx,dy,anchor]], fill, weight}
-        const w = C.tw(c.text, 10, c.weight || 500) + 2;
+        const w = C.tw(c.text, 10, c.weight || 400) + 2;
         for (const [dx, dy, an] of c.alts) {
           const x = c.x + dx, y = c.y + dy;
           const x1 = an === 'start' ? x : an === 'end' ? x - w : x - w / 2;
@@ -109,7 +109,7 @@
           if (bounds && (bx.x1 < bounds[0] || bx.x2 > bounds[2] || bx.y1 < bounds[1] || bx.y2 > bounds[3])) continue;
           if (placed.some(p => ov(p, bx))) continue;
           placed.push(bx);
-          fr.svg.append('text').attr('class', 'dl').attr('x', x).attr('y', y).attr('text-anchor', an).attr('font-size', 10).attr('font-weight', c.weight || 500).attr('fill', c.fill || C.FG).attr('pointer-events', 'none').text(c.text);
+          fr.svg.append('text').attr('class', 'dl').attr('x', x).attr('y', y).attr('text-anchor', an).attr('font-size', 10).attr('font-weight', 400).attr('fill', c.fill || C.FG).attr('pointer-events', 'none').text(c.text);
           return true;
         }
         return false;
@@ -249,7 +249,7 @@
             else LB.add({ text: txt, x: bx + bw / 2, y: v >= 0 ? ya : yb, alts: v >= 0 ? [[0, -4, 'middle'], [0, 14, 'middle']] : [[0, 12, 'middle'], [0, -4, 'middle']], fill: C.FG });
           }
         }
-        if (o.labels && stacked && !pct100 && ss.length > 1 && pos + neg !== 0) LB.add({ text: M.fmt(m, pos + neg), x: cx(r.x.k), y: y(pos), alts: [[0, -4, 'middle']], weight: 600 });
+        if (o.labels && stacked && !pct100 && ss.length > 1 && pos + neg !== 0) LB.add({ text: M.fmt(m, pos + neg), x: cx(r.x.k), y: y(pos), alts: [[0, -4, 'middle']], weight: 400 });
       });
       if (isCombo) {
         const yy = dual ? yR : y; const pts = data.filter(r => r.v2 != null);
@@ -281,7 +281,7 @@
         lineSeries.forEach(pts => pts.forEach(d => { if (d.v != null) LB.block(cx(d.r.x.k) - 3, y(d.v) - 3, cx(d.r.x.k) + 3, y(d.v) + 3); }));
         if (o.labels) {
           const cands = [];
-          lineSeries.forEach((pts, i) => pts.forEach(d => { if (d.v != null) cands.push({ text: isRank ? String(d.v) : fmtV(d.v), x: cx(d.r.x.k), y: y(d.v), alts: [[0, -7, 'middle'], [0, 15, 'middle'], [6, -5, 'start'], [-6, -5, 'end'], [6, 12, 'start'], [-6, 12, 'end']], fill: ss.length > 1 ? col(i) : C.FG, weight: 600 }); }));
+          lineSeries.forEach((pts, i) => pts.forEach(d => { if (d.v != null) cands.push({ text: isRank ? String(d.v) : fmtV(d.v), x: cx(d.r.x.k), y: y(d.v), alts: [[0, -7, 'middle'], [0, 15, 'middle'], [6, -5, 'start'], [-6, -5, 'end'], [6, 12, 'start'], [-6, 12, 'end']], fill: ss.length > 1 ? col(i) : C.FG, weight: 400 }); }));
           cands.forEach(c => LB.add(c));
         }
       }
@@ -329,8 +329,9 @@
     const x = d3.scaleLinear().domain(pct100 ? [0, 1] : domainOf(all, mX, { free: stacked })).nice().range([x0, x1]);
     const yb = d3.scaleBand().domain(xs.map(d => d.k)).range([top, top + plotH]).padding(0.2);
     const yi = d3.scaleBand().domain(ss.map(s => s.k)).range([0, yb.bandwidth()]).padding(0.08);
+    const xd = x.domain(), b0 = x(Math.max(xd[0], Math.min(0, xd[1])));
     gridX(fr, x, top, top + plotH, mX);
-    fr.svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', top).attr('y2', top + plotH).attr('stroke', C.AXIS);
+    fr.svg.append('line').attr('x1', b0).attr('x2', b0).attr('y1', top).attr('y2', top + plotH).attr('stroke', C.AXIS);
     const LB = Labeler(fr, [x0 - 2, top - 2, o.W, top + plotH + 2]);
     const col = i => C.PAL[i % 8];
     const groups = ss.map((s, i) => fr.svg.append('g').attr('class', 'ser').attr('data-i', i));
@@ -342,10 +343,10 @@
         if (v == null) return;
         let bx, bw, by, bh;
         if (stacked) { by = yb(r.x.k); bh = yb.bandwidth(); if (v >= 0) { bx = x(pos); bw = x(pos + v) - x(pos); pos += v; } else { bx = x(neg + v); bw = x(neg) - x(neg + v); neg += v; } }
-        else if (grouped) { by = yb(r.x.k) + yi(ss[i].k); bh = yi.bandwidth(); bx = Math.min(x(0), x(v)); bw = Math.abs(x(v) - x(0)); }
-        else { by = yb(r.x.k); bh = yb.bandwidth(); bx = Math.min(x(0), x(v)); bw = Math.abs(x(v) - x(0)); }
+        else if (grouped) { by = yb(r.x.k) + yi(ss[i].k); bh = yi.bandwidth(); bx = Math.min(b0, x(v)); bw = Math.abs(x(v) - b0); }
+        else { by = yb(r.x.k); bh = yb.bandwidth(); bx = Math.min(b0, x(v)); bw = Math.abs(x(v) - b0); }
         if (lolli) {
-          groups[i].append('line').attr('x1', x(0)).attr('x2', x(v)).attr('y1', by + bh / 2).attr('y2', by + bh / 2).attr('stroke', col(i)).attr('stroke-width', 2);
+          groups[i].append('line').attr('x1', b0).attr('x2', x(v)).attr('y1', by + bh / 2).attr('y2', by + bh / 2).attr('stroke', col(i)).attr('stroke-width', 2);
           groups[i].append('circle').attr('cx', x(v)).attr('cy', by + bh / 2).attr('r', 6).attr('fill', col(i));
         } else groups[i].append('rect').attr('x', bx).attr('y', by).attr('width', Math.max(1, bw - (stacked ? 1.5 : 0))).attr('height', bh).attr('rx', Math.min(3, bh / 4)).attr('fill', col(i));
         if (o.labels && v !== 0) {
@@ -354,7 +355,7 @@
           else LB.add({ text: txt, x: x(v), y: by + bh / 2 + 4, alts: v >= 0 ? [[lolli ? 9 : 4, 0, 'start'], [-4, 0, 'end']] : [[-4, 0, 'end'], [4, 0, 'start']], fill: C.FG });
         }
       });
-      if (o.labels && stacked && !pct100 && ss.length > 1 && pos + neg !== 0) LB.add({ text: M.fmt(m, pos + neg), x: x(pos), y: yb(r.x.k) + yb.bandwidth() / 2 + 4, alts: [[4, 0, 'start']], weight: 600 });
+      if (o.labels && stacked && !pct100 && ss.length > 1 && pos + neg !== 0) LB.add({ text: M.fmt(m, pos + neg), x: x(pos), y: yb(r.x.k) + yb.bandwidth() / 2 + 4, alts: [[4, 0, 'start']], weight: 400 });
       fr.svg.append('rect').attr('x', 0).attr('y', yb(r.x.k)).attr('width', o.W).attr('height', yb.bandwidth()).attr('fill', 'transparent')
         .on('mousemove', ev => fr.T.show(ev, [r.x.l, ...r.vals.map((v, i) => (v == null ? null : [col(i), `${ss.length > 1 ? ss[i].l + ': ' : ''}${fmtV(v)}${pct100 ? ' (' + M.fmt(m, V(r.x.k, ss[i].k)) + ')' : ''}`])).filter(Boolean)]))
         .on('mouseleave', () => fr.T.hide());
@@ -395,7 +396,7 @@
       const cxp = (pi % cols) * cellW + cellW / 2, cyp = top + Math.floor(pi / cols) * cellH + (multi ? 18 : 10) + R + (multi ? 0 : 20);
       const vals = cats.map(c => ({ c, v: valOf(c.k, p.k) })).filter(d => d.v > 0);
       const tot = d3.sum(vals, d => d.v);
-      if (multi) fr.svg.append('text').attr('x', cxp).attr('y', cyp - R - 8).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 600).attr('fill', C.FG).text(p.l);
+      if (multi) fr.svg.append('text').attr('x', cxp).attr('y', cyp - R - 8).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 400).attr('fill', C.FG).text(p.l);
       if (!tot) { fr.svg.append('text').attr('x', cxp).attr('y', cyp).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', C.FG2).text('sem dados'); return; }
       const arcs = d3.pie().sort(null).value(d => d.v)(vals);
       const ir = donut ? R * 0.58 : 0;
@@ -403,7 +404,7 @@
       const g = fr.svg.append('g').attr('transform', `translate(${cxp},${cyp})`);
       arcs.forEach(a => g.append('path').attr('d', arc(a)).attr('fill', a.data.c.c).attr('stroke', '#fff').attr('stroke-width', 1.5)
         .on('mousemove', ev => fr.T.show(ev, [multi ? p.l : a.data.c.l, [a.data.c.c, `${a.data.c.l}: ${M.fmt(m, a.data.v)} (${M.fPct1(a.data.v / tot)})`]])).on('mouseleave', () => fr.T.hide()));
-      if (donut) { g.append('text').attr('text-anchor', 'middle').attr('y', -2).attr('font-size', 14).attr('font-weight', 600).attr('fill', C.FG).text(M.fmt(m, tot)); g.append('text').attr('text-anchor', 'middle').attr('y', 13).attr('font-size', 10).attr('fill', C.FG2).text('total'); }
+      if (donut) { g.append('text').attr('text-anchor', 'middle').attr('y', -2).attr('font-size', 14).attr('font-weight', 400).attr('fill', C.FG).text(M.fmt(m, tot)); g.append('text').attr('text-anchor', 'middle').attr('y', 13).attr('font-size', 10).attr('fill', C.FG2).text('total'); }
       if (o.labels) {
         const LB = Labeler(fr, null);
         const inArc = d3.arc().innerRadius(donut ? (ir + R) / 2 : R * 0.62).outerRadius(donut ? (ir + R) / 2 : R * 0.62);
@@ -542,7 +543,7 @@
       const g = fr.svg.append('g').attr('class', 'ser').attr('data-i', j);
       g.append('path').attr('d', d3.line()(ptsR.concat([ptsR[0]]))).attr('fill', C.PAL[j]).attr('fill-opacity', 0.1).attr('stroke', C.PAL[j]).attr('stroke-width', 2);
       ptsR.forEach((p, i) => g.append('circle').attr('cx', p[0]).attr('cy', p[1]).attr('r', 3.5).attr('fill', C.PAL[j]).on('mousemove', ev => fr.T.show(ev, [e.l, `${mets[i].l}: ${M.fmt(mets[i], vals[i])}`])).on('mouseleave', () => fr.T.hide()));
-      if (o.labels) ptsR.forEach((p, i) => vals[i] != null && LB.add({ text: M.fmt(mets[i], vals[i]), x: p[0], y: p[1], alts: [[0, -6, 'middle'], [6, 4, 'start'], [-6, 4, 'end'], [0, 14, 'middle']], fill: C.PAL[j], weight: 600 }));
+      if (o.labels) ptsR.forEach((p, i) => vals[i] != null && LB.add({ text: M.fmt(mets[i], vals[i]), x: p[0], y: p[1], alts: [[0, -6, 'middle'], [6, 4, 'start'], [-6, 4, 'end'], [0, 14, 'middle']], fill: C.PAL[j], weight: 400 }));
     });
     let yy = cy + R + 30;
     const hl = i => fr.svg.selectAll('g.ser').attr('opacity', function () { return i == null || +this.getAttribute('data-i') === i ? 1 : 0.12; });

@@ -74,7 +74,7 @@
       g.append('path').attr('d', d3.line().x(p => x(p.kk)).y(p => y(p.r))(pts)).attr('fill', 'none').attr('stroke', C.PAL[i]).attr('stroke-width', 3);
       pts.forEach(p => g.append('circle').attr('cx', x(p.kk)).attr('cy', y(p.r)).attr('r', 5).attr('fill', C.PAL[i]).attr('stroke', '#fff').attr('stroke-width', 1.5).on('mousemove', ev => fr.T.show(ev, [M.nice(j), `Depois da R${pad(p.kk)}: ${p.r}.º, ${f1(p.lg)} pts de liga`])).on('mouseleave', () => fr.T.hide()));
       const lp = pts[pts.length - 1];
-      if (lp) L.add({ text: `${lp.r}.º ${M.nice(j)}`, x: x(lp.kk) + 9, y: y(lp.r) + 4, alts: [[0, 0, 'start'], [0, 10, 'start'], [0, -8, 'start']], fill: C.FG, weight: 600 });
+      if (lp) L.add({ text: `${lp.r}.º ${M.nice(j)}`, x: x(lp.kk) + 9, y: y(lp.r) + 4, alts: [[0, 0, 'start'], [0, 10, 'start'], [0, -8, 'start']], fill: C.FG, weight: 400 });
     });
     const yy = C.noteText(fr, y0 + H + 26, 'Passa o rato sobre um ponto para ver os pontos de liga acumulados nessa ronda.');
     C.finish(fr, yy + 4);
@@ -107,21 +107,23 @@
     XLSX.writeFile(wb, C.safeName(`Ranking ${T.torneio_nome} todas as rondas`) + '.xlsx');
   }
 
+  const visible = () => { const s = document.getElementById('tab-ranking'); return s && !s.hidden; };
+  let ready = false;
+  window.ISEFRANK = { render: () => { if (ready) render(); } };
   document.addEventListener('DOMContentLoaded', () => {
     const sT = $('#r-tor');
     [...M.torneios].reverse().forEach(t => sT.append(new Option(t.torneio_nome + (t.concluido ? '' : ' (em curso)'), t.torneio)));
-    const hs = location.hash.slice(1).split('-');
-    if (hs[0] && byT.has(hs[0])) { st.t = hs[0]; if (hs[1]) st.k = +hs[1]; }
     sT.addEventListener('change', () => { st.t = sT.value; st.k = null; render(); upd(); });
     $('#r-ron').addEventListener('change', e => { st.k = +e.target.value; render(); upd(); });
     $('#r-steps').addEventListener('click', () => upd());
-    const upd = () => history.replaceState(null, '', `#${st.t}-${st.k}`);
+    const upd = () => {};
     $('#x-one').addEventListener('click', exportOne);
     $('#x-all').addEventListener('click', exportAllRounds);
     $('#x-png').addEventListener('click', () => chartOut && chartOut.svg && C.exportPNG(chartOut.svg, C.safeName($('#r-title').textContent + ' evolucao')));
     $('#x-prn').addEventListener('click', () => window.print());
-    document.addEventListener('keydown', e => { if (e.target.closest('select,input')) return; const ks = rounds(st.t); const i = ks.indexOf(st.k); if (e.key === 'ArrowLeft' && i > 0) { st.k = ks[i - 1]; render(); upd(); } if (e.key === 'ArrowRight' && i < ks.length - 1) { st.k = ks[i + 1]; render(); upd(); } });
-    let rw; window.addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(render, 200); });
-    render();
+    document.addEventListener('keydown', e => { if (!visible() || e.target.closest('select,input')) return; const ks = rounds(st.t); const i = ks.indexOf(st.k); if (e.key === 'ArrowLeft' && i > 0) { st.k = ks[i - 1]; render(); upd(); } if (e.key === 'ArrowRight' && i < ks.length - 1) { st.k = ks[i + 1]; render(); upd(); } });
+    let rw; window.addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(() => visible() && render(), 200); });
+    ready = true;
+    if (visible()) render();
   });
 })();
