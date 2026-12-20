@@ -1,6 +1,8 @@
-import json,collections,datetime
-d=json.load(open('/root/work/raw.json'))
-EXCL={'2607JUL'}
+import json,collections,datetime,os
+RAW=os.environ.get('RAW','raw.json'); OUT=os.environ.get('OUT_DIR','out')
+d=json.load(open(RAW))
+# ficheiros a ignorar (2607JUL: copia de 2605MAIJUN, nao houve torneio em julho de 2026)
+EXCL=set(x for x in os.environ.get('EXCLUIR','2607JUL').split(',') if x)
 LEFT={'JOÃO MORAIS','ARTUR RIBEIRO','AFONSO SEIXAS'}
 MES={'JANFEV':'Jan-Fev','MARABR':'Mar-Abr','MAIJUN':'Mai-Jun','JUL':'Jul','SETOUT':'Set-Out','NOVDEZ':'Nov-Dez'}
 def season(m): return {12:'Inverno',1:'Inverno',2:'Inverno',3:'Primavera',4:'Primavera',5:'Primavera',6:'Verão',7:'Verão',8:'Verão'}.get(m,'Outono')
@@ -12,8 +14,9 @@ for t in d['tournaments']:
     yy='20'+code[:2]; label=MES[code[4:]]+' '+code[:2]
     played=[r for r in t['rounds'] if r['matches']]
     planned=[r for r in t['rounds'] if r['date']]
-    complete=len(played)+ (1 if code=='2603MARABR' else 0) + (1 if code=='2601JANFEV' else 0) >= t['rprg'] or code!='2611NOVDEZ'
-    complete = code!='2611NOVDEZ'
+    # concluido quando a ultima ronda prevista ja tem resultados
+    last=max((r for r in t['rounds'] if r['date']), key=lambda r: r['k'], default=None)
+    complete=bool(last and last['matches'])
     tid=code[:4]
     tours.append({'torneio':tid,'torneio_nome':label,'ano':int(yy),'rondas_planeadas':t['rprg'],'rondas_jogadas':len(played),'concluido':complete,'pesos':[r['weight'] for r in t['rounds'] if r['date'] or r['res']]})
     for r in played:
@@ -78,10 +81,9 @@ for x in sorted(matches,key=lambda x:(x['data'],x['n'])):
     x['elo_a1'],x['elo_a2'],x['elo_b1'],x['elo_b2']=[round(elo[p],1) for p in (x['a1'],x['a2'],x['b1'],x['b2'])]
 players=sorted({x[k] for x in matches for k in ('a1','a2','b1','b2')})
 pl=[{'jogador':p,'nome_curto':short.get(p,p),'lateralidade':'Canhoto' if p in LEFT else 'Destro'} for p in players]
-import os
-os.makedirs('/root/work/out',exist_ok=True)
+os.makedirs(OUT,exist_ok=True)
 for name,rows in [('partidas',matches),('rondas',rounds),('classificacao',stand),('jogadores',pl),('torneios',tours),('rondas_info',rinfo),('ranking',ranking)]:
-    json.dump(rows,open(f'/root/work/out/{name}.json','w'),ensure_ascii=False)
+    json.dump(rows,open(os.path.join(OUT,name+'.json'),'w'),ensure_ascii=False)
     print(name,len(rows))
 print(collections.Counter(x['formato'] for x in matches))
 site=os.environ.get('SITE_DIR')

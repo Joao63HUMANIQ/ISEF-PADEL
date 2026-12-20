@@ -143,7 +143,7 @@
     vis();
     return P;
   }
-  function metaSheet(t) { return [['Título', t], ['Filtros', M.fResumo()], ['Gerado', new Date().toLocaleString('pt-PT')], ['Fonte', 'Ficheiros Excel dos torneios ISEF Padel (jan 2025 a dez 2026)']]; }
+  function metaSheet(t) { return [['Título', t], ['Filtros', M.fResumo()], ['Gerado', new Date().toLocaleString('pt-PT')], ['Fonte', 'Padel & Friends: ficheiros Excel dos torneios ISEF Padel (jan 2025 a dez 2026)']]; }
 
   // ---------- sinalizadores de cor ----------
   function flagger(values, low) {
@@ -473,5 +473,11 @@
     const start = (location.hash || '#geral').slice(1);
     show(TABS.some(t => t.id === start) ? start : 'geral');
     $('#gerado').textContent = window.ISEF_DATA_GERADO || '';
+    const ds = M.matches.map(m => m.data).filter(Boolean).sort(), ml = d => { const [y, m] = d.split('-'); return `${M.MESES_LONGOS[+m - 1]} de ${y}`; };
+    const nr = new Set(M.matches.map(m => m.torneio + '#' + m.ronda)).size, np = new Set(M.matches.map(m => m.id)).size;
+    if (ds.length) {
+      $('#h-resumo').textContent = `${M.torneios.length} torneios, ${nr} rondas e ${np.toLocaleString('pt-PT')} partidas entre ${ml(ds[0])} e ${ml(ds[ds.length - 1])}. Última ronda: ${ds[ds.length - 1].split('-').reverse().join('/')}.`;
+      $('#f-periodo').textContent = `Dados atualizados a ${(window.ISEF_DATA_GERADO || '').split('-').reverse().join('/')}`;
+    }
   });
 })();

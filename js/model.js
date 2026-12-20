@@ -42,6 +42,7 @@
   M.matches = D.partidas.map(m => ({ ...m, ano: String(m.ano), id: m.data + '#' + m.n }));
   M.rinfo = (D.rondas_info || []).map(r => ({ ...r, ano: String(r.ano) }));
   M.ranking = D.ranking || [];
+  M.MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   M.DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   M.dataLonga = d => { if (!d) return 'sem data'; const [y, m, dd] = d.split('-').map(Number); const wd = new Date(Date.UTC(y, m - 1, dd)).getUTCDay(); return `${M.DIAS[wd]}, ${dd} ${M.MESES[m - 1]} ${y}`; };
 

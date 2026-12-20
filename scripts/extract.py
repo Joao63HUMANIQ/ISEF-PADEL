@@ -2,7 +2,8 @@ import openpyxl,sys,warnings,json,glob,os,re
 warnings.filterwarnings('ignore')
 from openpyxl.utils import get_column_letter as L, column_index_from_string as CI
 out={'tournaments':[],'players':{}}
-for f in sorted(glob.glob('/mnt/project-files/ISEF_Padel-*.xlsx')):
+EXCEL_DIR=sys.argv[2] if len(sys.argv)>2 else os.environ.get('EXCEL_DIR','.')
+for f in sorted(glob.glob(os.path.join(EXCEL_DIR,'ISEF_Padel-*.xlsx'))):
     code=re.search(r'ISEF_Padel-(\w+)\.xlsx',f).group(1)
     wb=openpyxl.load_workbook(f,data_only=True)
     pc=wb['Players & Classification']
